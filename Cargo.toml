@@ -1,0 +1,65 @@
+[package]
+name = "snugpress"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "HTTP response compression for Tower and axum that uses the length of the body to spend less CPU time"
+authors = ["Fernando Dilland"]
+license = "MIT"
+repository = "https://github.com/fernandodilland/snugpress"
+documentation = "https://docs.rs/snugpress"
+readme = "README.md"
+keywords = ["compression", "tower", "axum", "zstd", "gzip"]
+categories = ["compression", "web-programming::http-server", "asynchronous"]
+exclude = [".github/", "docs/"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[features]
+default = ["gzip", "zstd"]
+## Compress with gzip, through libdeflate.
+gzip = ["dep:libdeflater"]
+## Compress with Zstandard.
+zstd = ["dep:zstd"]
+
+[dependencies]
+bytes = "1"
+http = "1"
+http-body = "1"
+libdeflater = { version = "1", optional = true }
+pin-project-lite = "0.2"
+tower-layer = "0.3"
+tower-service = "0.3"
+zstd = { version = "0.14", default-features = false, optional = true }
+
+[dev-dependencies]
+axum = "0.8"
+flate2 = "1"
+futures-core = "0.3"
+http-body-util = "0.1"
+proptest = "1"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["compression-gzip", "compression-zstd"] }
+zstd = { version = "0.14", default-features = false }
+
+[[example]]
+name = "axum"
+required-features = ["gzip", "zstd"]
+
+[[test]]
+name = "layer"
+required-features = ["gzip", "zstd"]
+
+[[test]]
+name = "axum"
+required-features = ["gzip", "zstd"]
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
